@@ -425,7 +425,8 @@ p { margin: 0 0 0.85rem; color: var(--text); }
   stroke-linejoin: round;
 }
 
-.service-card h2 {
+.service-card h2,
+.service-card h4 {
   margin: 0 0 0.2rem;
   font-size: 1.15rem;
   color: var(--navy);
@@ -1174,3 +1175,39 @@ body.lang-picking { overflow: hidden; }
   padding: 0.7rem 0.8rem;
   margin: 0 0 1rem;
 }
+
+
+/* ---------- Home: grouped services + filter ---------- */
+.services { max-width: 1040px; }
+.svc-filter { margin: 0 0 1rem; }
+.svc-filter label { display: block; font-weight: 600; color: var(--navy); margin-bottom: 0.35rem; }
+.svc-filter input[type="search"] {
+  width: 100%;
+  min-height: var(--tap);
+  font-size: var(--fs);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.svc-cat { margin: 0 0 1.4rem; }
+.svc-cat[hidden], .service-card[hidden], .svc-none[hidden] { display: none !important; }
+.svc-cat-title {
+  font-size: 1.25rem;
+  color: var(--navy);
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid #FCD116;
+  display: inline-block;
+}
+@media (min-width: 900px) {
+  .svc-cat .service-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 560px) and (max-width: 899px) {
+  .svc-cat .service-grid { grid-template-columns: 1fr 1fr; }
+}
+.svc-none { font-size: var(--fs); }
+#sabay-form [hidden] { display: none !important; }

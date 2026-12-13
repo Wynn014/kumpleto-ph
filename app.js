@@ -26,28 +26,69 @@
     passport: "Passport",
     nbi: "NBI Clearance",
     philsys: "National ID",
-    voter: "Voter Registration"
+    voter: "Voter Registration",
+    psa: "PSA Birth Certificate",
+    lto: "LTO Driver's License",
+    sss: "SSS Number / UMID",
+    philhealth: "PhilHealth ID (PIN)",
+    pagibig: "Pag-IBIG MID Number",
+    tin: "TIN (BIR)",
+    postal: "Postal ID",
+    police: "Police Clearance",
+    barangay: "Barangay Clearance"
   };
+
+  var SERVICE_ORDER = ["passport", "philsys", "postal", "lto", "psa", "tin", "voter", "nbi", "police", "barangay", "sss", "philhealth", "pagibig"];
+  /* Services with a single path: no "new or renewal" question */
+  var KINDLESS = { psa: 1, tin: 1, pagibig: 1, postal: 1, police: 0, barangay: 1 };
+  var FTJS = { nbi: 1, police: 1, barangay: 1, psa: 1, tin: 1 };
 
   var AGENCY = {
     passport: "Department of Foreign Affairs",
     nbi: "NBI",
     philsys: "Philippine Statistics Authority",
-    voter: "Commission on Elections"
+    voter: "Commission on Elections",
+    psa: "Philippine Statistics Authority",
+    lto: "Land Transportation Office",
+    sss: "Social Security System",
+    philhealth: "PhilHealth",
+    pagibig: "Pag-IBIG Fund",
+    tin: "Bureau of Internal Revenue",
+    postal: "PHLPost",
+    police: "Philippine National Police",
+    barangay: "your barangay"
   };
 
   var SOURCES = {
     passport: "https://www.passport.gov.ph",
     nbi: "https://clearance.nbi.gov.ph",
     philsys: "https://philsys.gov.ph",
-    voter: "https://comelec.gov.ph"
+    voter: "https://comelec.gov.ph",
+    psa: "https://psaserbilis.com.ph/",
+    lto: "https://lto.gov.ph/citizens-charter/",
+    sss: "https://www.sss.gov.ph/become-an-sss-member/",
+    philhealth: "https://www.philhealth.gov.ph/members/informal/registration.php",
+    pagibig: "https://www.pagibigfund.gov.ph/member_membership.html",
+    tin: "https://www.bir.gov.ph/",
+    postal: "https://phlpost.gov.ph/postal-id/",
+    police: "https://pnpclearance.ph/",
+    barangay: "https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html"
   };
 
   var SOURCE_LABELS = {
     passport: "Official passport website",
     nbi: "Official NBI clearance website",
     philsys: "Official National ID website",
-    voter: "Official voter registration website"
+    voter: "Official voter registration website",
+    psa: "Official PSA Serbilis (PSA online service)",
+    lto: "Official LTO Citizen's Charter (fees and requirements)",
+    sss: "Official SSS: Be an SSS Member",
+    philhealth: "Official PhilHealth registration procedures",
+    pagibig: "Official Pag-IBIG membership page",
+    tin: "Official BIR website",
+    postal: "Official PHLPost Postal ID page",
+    police: "Official PNP National Police Clearance System",
+    barangay: "Local Government Code, Sec. 152 (barangay sets its own fee)"
   };
 
   var CHECKLISTS = {
@@ -111,6 +152,107 @@
     }
   };
 
+  function same(list) { return { new: list, renewal: list }; }
+  CHECKLISTS.psa = same([
+    "At a PSA outlet: book a free slot at appointment.psa.gov.ph",
+    "Bring the appointment slip + 1 valid ID (name must match)",
+    "Or order online (PSA Serbilis / PSAHelpline), delivered to you",
+    "Exact details: full name, birth date and place, parents' names",
+    "Barangay cert if 1st-time jobseeker (RA 11261)"
+  ]);
+  CHECKLISTS.lto = {
+    new: [
+      "Student permit first (age 16+): LTMS account + Client ID, APL form, medical cert from an LTO-accredited clinic, completed theoretical driving course",
+      "Student permit: PSA birth cert, PhilID, or passport (original + photocopy)",
+      "Hold the student permit 1 month, then take the practical driving course",
+      "Pass the LTO theory exam and driving test (non-pro license from age 17)",
+      "Professional: later, via change of classification (valid non-pro license 6 months for A/A1, 1 year for B/B1/B2)"
+    ],
+    renewal: [
+      "Book through your LTMS account (portal.lto.gov.ph)",
+      "Medical certificate from an LTO-accredited clinic",
+      "Your original driver's license",
+      "No unsettled traffic violations",
+      "CDE certificate, only if LTMS still asks for it"
+    ]
+  };
+  CHECKLISTS.sss = {
+    new: [
+      "Apply online at sss.gov.ph (email and mobile number needed)",
+      "Fill in personal and beneficiary details, then Generate SS Number",
+      "Upload a primary ID or PSA birth certificate to make the number permanent",
+      "Save the SS Number Slip, then create your My.SSS account (link valid 30 days)",
+      "UMID is now the MySSS Card: apply in My.SSS, finish at a partner bank"
+    ],
+    renewal: [
+      "Log in to My.SSS (use your existing SS number)",
+      "Update details in My.SSS, or SSS Form E-4 at a branch",
+      "Replace UMID with the MySSS Card: My.SSS > Services > MySSS Card",
+      "MySSS Card needs a permanent SS number and a registered National ID",
+      "Bring an original ID with photo and signature to the branch"
+    ]
+  };
+  CHECKLISTS.philhealth = {
+    new: [
+      "PhilHealth Member Registration Form (PMRF), 2 copies",
+      "Valid proof of identity (first-time registrants)",
+      "Employed: submit to your HR. Self-paying: LHIO or PhilHealth Express",
+      "Or register online at memberinquiry.philhealth.gov.ph (valid email needed)",
+      "Pay the monthly premium using your PIN"
+    ],
+    renewal: [
+      "Use your existing PIN (do not register again)",
+      "PMRF to amend your data or continue coverage",
+      "Valid ID",
+      "Submit to your LHIO or PhilHealth Express",
+      "Pay your premium using your PIN"
+    ]
+  };
+  CHECKLISTS.pagibig = same([
+    "Register online: Virtual Pag-IBIG > Be a Member",
+    "Already registered? Use 'Verify MID No.' on the same page",
+    "Virtual Pag-IBIG account (optional): MID, name, birth date, mobile number",
+    "Activate it with a passport or 2 valid primary IDs",
+    "Other requirements and fees: (i-check sa official page)"
+  ]);
+  CHECKLISTS.tin = same([
+    "Employed: your employer files BIR Form 1902 for you (within 10 days of hiring)",
+    "No employer yet, or for a government transaction: BIR Form 1904 at your RDO",
+    "A government ID, or birth certificate, showing name, address and birthdate",
+    "Married woman: marriage certificate",
+    "Only one TIN per person. Barangay cert if 1st-time jobseeker (RA 11261)"
+  ]);
+  CHECKLISTS.postal = same([
+    "Apply in person at a post office",
+    "Postal ID application form (download from phlpost.gov.ph)",
+    "1 primary ID (PSA birth cert, National ID, UMID, driver's license, passport...)",
+    "Proof of address (barangay certificate of residency, utility bill, lease...)",
+    "Married women: marriage certificate if your name is not on the documents"
+  ]);
+  CHECKLISTS.police = {
+    new: [
+      "Register at pnpclearance.ph and set an appointment",
+      "Pay the clearance fee online and keep the proof of payment",
+      "Bring 1 valid gov ID + payment proof + appointment reference no.",
+      "Photo, signature and fingerprints at the police station",
+      "1st-time jobseeker: bring the FTJS certification (free, once)"
+    ],
+    renewal: [
+      "Log in to your old NPCS account",
+      "Choose renewal with or without appearance",
+      "Non-appearance: update profile, 2x2 photo, selfie holding a valid ID",
+      "Pay the clearance fee online",
+      "Download your clearance from your NPCS profile"
+    ]
+  };
+  CHECKLISTS.barangay = same([
+    "Go to the barangay hall where you live",
+    "Ask for your barangay's own requirements list (it varies)",
+    "Bring a valid ID and proof that you live there",
+    "Pay the barangay's fee and keep the official receipt",
+    "1st-time jobseeker (RA 11261): ask for the free barangay certification"
+  ]);
+
   var STEPS = {
     passport: [
       "Book at passport.gov.ph",
@@ -136,6 +278,68 @@
       "Check the period: 10 Nov 2026–30 Jul 2027 (Res. 11294)",
       "Go to the Office of the Election Officer where you live",
       "File CEF-1, present a valid ID, and complete biometrics"
+    ],
+    psa: [
+      "Walk-in route: book a free slot at appointment.psa.gov.ph and pick a PSA CRS outlet",
+      "Bring the appointment slip and one valid ID, then pay ₱155 per copy (CENOMAR ₱210)",
+      "Online route: PSA Serbilis ₱330 (CENOMAR ₱430) or PSAHelpline ₱365 (CENOMAR ₱420), delivered",
+      "PSA Serbilis delivery: 3–4 working days Metro Manila and nearby, 6–8 working days other provinces",
+      "Marriage certificate costs the same as a birth certificate"
+    ],
+    lto: [
+      "Make an LTMS account at portal.lto.gov.ph and get your Client ID",
+      "Student permit: ₱250 (renewal ₱150), valid 1 year",
+      "New non-pro license: ₱685 (₱100 application + ₱585 license)",
+      "Renewal: ₱585 if on time. Late: add ₱75 (up to 1 yr), ₱150 (1–2 yrs), ₱225 + ₱100 application (over 2 yrs)",
+      "Professional license: change classification from a valid non-pro license, ₱425"
+    ],
+    sss: [
+      "Go to sss.gov.ph and apply for an SS number online",
+      "Keep your SS Number Slip and transaction number",
+      "Create your My.SSS account from the email link (valid 30 days)",
+      "Temporary number? Submit a PSA birth certificate or primary ID to make it permanent",
+      "MySSS Card (replaces UMID): My.SSS, then a partner bank (currently RCBC)"
+    ],
+    philhealth: [
+      "Fill out the PMRF (2 copies) or register online with a valid email",
+      "Submit it with a valid ID to your HR, an LHIO, or PhilHealth Express",
+      "Wait for your Member Data Record and PhilHealth ID",
+      "Pay your premium using your PIN",
+      "Premium amount: (i-check sa official page)"
+    ],
+    pagibig: [
+      "Open Virtual Pag-IBIG and choose Be a Member",
+      "Register to get your permanent MID number",
+      "Forgot your MID? Use Verify MID No.",
+      "Fee and other requirements: (i-check sa official page)"
+    ],
+    tin: [
+      "Employed: give your employer a valid ID, who files BIR Form 1902",
+      "No employer: file BIR Form 1904 at the RDO of your residence",
+      "Self-employed: BIR Form 1901 plus ₱30 documentary stamp tax",
+      "You get one TIN for life. Do not apply twice",
+      "Online option: ORUS (orus.bir.gov.ph), availability: (i-check sa official page)"
+    ],
+    postal: [
+      "Download and fill out the Postal ID application form",
+      "Go to a post office with your ID, proof of address, and photocopies",
+      "Pay ₱550 regular or ₱650 rush (rush only at select post offices)",
+      "Regular: the card is mailed, up to about 24 days. Rush: same day, next day, or within 5 working days",
+      "The Postal ID is valid for 3 years"
+    ],
+    police: [
+      "Register at pnpclearance.ph and complete your profile",
+      "Choose the purpose, a police station, and an appointment date",
+      "Pay ₱150 plus the convenience fee of your payment method",
+      "Go to the station with 1 valid ID, proof of payment, and your reference number",
+      "Biometrics, then wait for your clearance"
+    ],
+    barangay: [
+      "Visit your barangay hall",
+      "Ask for the requirements list and the fee of your barangay",
+      "Submit your requirements and pay at the barangay",
+      "Keep your official receipt",
+      "First-time jobseeker: free once with a barangay certification (RA 11261)"
     ]
   };
 
@@ -145,7 +349,16 @@
     passport: "Regular 10 working days (NCR) / 12 outside; Expedite 5 / 7 working days. I-check your release date.",
     nbi: "If HIT, usually 5–10 working days, no extra fee.",
     philsys: "Free. Huwag magbayad sa fixer.",
-    voter: "Open 10 Nov 2026–30 Jul 2027 (Res. 11294). I-check your OEO."
+    voter: "Open 10 Nov 2026–30 Jul 2027 (Res. 11294). I-check your OEO.",
+    psa: "Outlets need an appointment. I-check sa PSA page kung may special lane o walk-in rules.",
+    lto: "Fees are LTO fees from the LTO Citizen's Charter (2024). Medical cert at the clinic and driving course cost extra. Not free for 1st-time jobseekers (RA 11261 excludes LTO licenses). I-check ang final amount sa LTMS.",
+    sss: "Free ang pag-apply ng SS number; walang fixer. UMID is replaced by the MySSS Card, and old UMID cards are still valid.",
+    philhealth: "Do not register twice: one PIN for life. Premium amount: (i-check sa official page).",
+    pagibig: "Use only the official Virtual Pag-IBIG page. I-check ang fee at requirements sa official page.",
+    tin: "One TIN only. 1st-time jobseekers can get the TIN free (RA 11261) with a barangay certification. TIN ID card fee: (i-check sa official page).",
+    postal: "Apply in person. No need to buy extra 'rush' unless you really need it: regular takes weeks.",
+    police: "Convenience fee depends on your payment method. 1st-time jobseekers: free once (RA 11261), bring the FTJS certification.",
+    barangay: "Ang fee ay depende sa barangay, kaya i-check sa barangay hall. Free for 1st-time jobseekers (RA 11261)."
   };
 
 
@@ -153,7 +366,16 @@
     passport: "DFA Aseana, Parañaque, or nearest consular office",
     nbi: "NBI Clearance Bldg, U.N. Ave, Manila, or nearest branch",
     philsys: "Any official PhilSys registration center",
-    voter: "Office of the Election Officer in your city or municipality"
+    voter: "Office of the Election Officer in your city or municipality",
+    psa: "Any PSA CRS outlet (choose at appointment.psa.gov.ph), or order online",
+    lto: "LTO Central Office, East Ave, Quezon City, or nearest LTO office (lto.gov.ph/contact-us)",
+    sss: "SSS Building, East Ave, Diliman, Quezon City, or nearest SSS branch (member.sss.gov.ph/member/sss/branchloc)",
+    philhealth: "PhilHealth Citystate Centre, 709 Shaw Blvd, Pasig, or nearest LHIO (philhealth.gov.ph/about_us/directory)",
+    pagibig: "Online via Virtual Pag-IBIG, or nearest Pag-IBIG branch (pagibigfund.gov.ph/branchlocator.html)",
+    tin: "Your BIR Revenue District Office (RDO), based on where you live or your employer's office",
+    postal: "Any PHLPost post office (rush service only at select offices)",
+    police: "NPCS One Stop Shop, Camp Crame, Quezon City, or the police station you pick when booking",
+    barangay: "Your barangay hall (where you live)"
   };
 
   var CITY_ALIASES = {
@@ -193,20 +415,64 @@
     { id: "voter", re: /\bvoter|\bbotante|\bbumoto|\bboto\b|rehistro|rehistrad|comelec|pagboto|eleksiyon/i }
   ];
 
+  var DETECT_RULES = [
+    { id: "nbi", test: function (s) { return /\bnbi\b|n\.?\s*b\.?\s*i\.?(?![a-z])/i.test(s) || (/clearance/i.test(s) && !/police|pulis|barangay|brgy|npcs|pnp/i.test(s)); } },
+    { id: "police", test: function (s) { return /police\s*clearance|pulis|npcs|\bpnp\b|kapulisan/i.test(s); } },
+    { id: "barangay", test: function (s) { return /barangay\s*(clearance|cert)|brgy\.?\s*(clearance|cert)|barangay\s*clear|clearance\s*(sa|ng|from|at|in|nga)\s*(barangay|brgy)/i.test(s); } },
+    { id: "philsys", test: function (s) { return /philsys|phil\s*sys|phil[\s-]?id|national\s*id|pambansang\s*id|national\s*i\.?d\.?/i.test(s); } },
+    { id: "passport", test: function (s) { return /passport|pasaporte|\bdfa\b/i.test(s); } },
+    { id: "voter", test: function (s) { return /\bvoter|\bbotante|\bbumoto|\bboto\b|rehistro|rehistrad|comelec|pagboto|eleksiyon/i.test(s); } },
+    { id: "psa", test: function (s) { return /birth\s*cert|cenomar|marriage\s*cert|live\s*birth|sertipiko|kapanganakan|psahelpline|serbilis|\bnso\b|psa\s*(birth|cert|copy|online)|\bpsa\b/i.test(s); } },
+    { id: "lto", test: function (s) { return /\blto\b|driver'?s?\s*licen[sc]e|licen[sc]e|lisensya|lisensiya|student\s*(driver'?s?\s*)?permit|non-?pro|professional\s*licen/i.test(s); } },
+    { id: "sss", test: function (s) { return /\bsss\b|social\s*security|\bumid\b|ss\s*number|mysss/i.test(s); } },
+    { id: "philhealth", test: function (s) { return /phil\s*-?\s*health/i.test(s); } },
+    { id: "pagibig", test: function (s) { return /pag-?\s*ibig|pagibig|\bhdmf\b|\bmid\b/i.test(s); } },
+    { id: "tin", test: function (s) { return /\btin\b|tax\s*identification|tax\s*id\b|\bbir\b|\borus\b/i.test(s); } },
+    { id: "postal", test: function (s) { return /postal\s*(id|identification)|phlpost|\bpid\b/i.test(s); } }
+  ];
+
   var FEES = {
     passport: "₱950 regular / ₱1,200 expedite",
     nbi: "₱130 + ₱25–30 e-payment (free for 1st-time jobseekers)",
     philsys: "Free",
-    voter: "I-check sa official page"
+    voter: "I-check sa official page",
+    psa: "₱155 at a PSA outlet / ₱330 online (delivered)",
+    lto: "Student permit ₱250, then new license ₱685",
+    sss: "No fee listed for an SS number (MySSS Card: bank may charge)",
+    philhealth: "No registration fee listed; monthly premium applies",
+    pagibig: "I-check sa official page",
+    tin: "No fee listed (self-employed: ₱30 stamp tax; free for 1st-time jobseekers)",
+    postal: "₱550 regular / ₱650 rush",
+    police: "₱150 + convenience fee (free for 1st-time jobseekers)",
+    barangay: "Varies by barangay (free for 1st-time jobseekers)"
+  };
+  var FEE_KIND = {
+    lto: { new: "Student permit ₱250, then new license ₱685", renewal: "₱585 (on time)" },
+    sss: { new: "No fee listed for an SS number (MySSS Card: bank may charge)", renewal: "No fee listed (MySSS Card: bank may charge)" },
+    philhealth: { new: "No registration fee listed; monthly premium applies", renewal: "Monthly premium applies" }
   };
   var FEE_NOTE = {
-    passport: "Regular 10 working days (NCR) / 12 outside; Expedite 5 / 7 working days."
+    passport: "Regular 10 working days (NCR) / 12 outside; Expedite 5 / 7 working days.",
+    psa: "Marriage cert: same price. CENOMAR: ₱210 outlet / ₱430 online. PSAHelpline: ₱365 (CENOMAR ₱420). Free once for 1st-time jobseekers (RA 11261).",
+    lto: "LTO fees only (medical and driving course extra). Professional license: ₱425 via change of classification. Late renewal adds ₱75–₱225.",
+    tin: "TIN ID card fee: (i-check sa official page).",
+    postal: "Regular is mailed, up to about 24 days. Rush: same day, next day, or within 5 working days at select post offices.",
+    barangay: "Barangay Clearance fee is set by each barangay (Local Government Code Sec. 152). I-check sa barangay hall."
   };
   var WHAT_FOR = {
     passport: "Official travel document to leave and re-enter the Philippines",
     nbi: "Proof you have no criminal record",
     philsys: "Government ID for identity and age",
-    voter: "Lets you vote in your city or municipality"
+    voter: "Lets you vote in your city or municipality",
+    psa: "Official proof of birth (also marriage certificate and CENOMAR)",
+    lto: "Legal permission to drive: student permit, license, renewal",
+    sss: "Your Social Security number for work and benefits",
+    philhealth: "Health insurance membership and your PhilHealth number (PIN)",
+    pagibig: "Your Pag-IBIG Fund number for savings and loans",
+    tin: "Your tax number, often needed for work and other IDs",
+    postal: "Government ID from PHLPost, valid for 3 years",
+    police: "Proof that you have no police record on file",
+    barangay: "Proof that you live in your barangay"
   };
   var FEE = FEES;
 
@@ -277,8 +543,11 @@
   function detectTransactions(text) {
     var found = [];
     var t = String(text || "");
-    DETECT.forEach(function (d) {
-      if (d.re.test(t) && found.indexOf(d.id) === -1) found.push(d.id);
+    DETECT_RULES.forEach(function (d) {
+      if (found.indexOf(d.id) !== -1 || !d.test(t)) return;
+      /* a bare "PSA" next to National ID means PhilSys, not a birth certificate */
+      if (d.id === "psa" && found.indexOf("philsys") !== -1 && !/birth|cenomar|marriage|sertipiko|kapanganakan|serbilis|helpline/i.test(t)) return;
+      found.push(d.id);
     });
     return found;
   }
@@ -332,7 +601,9 @@
     return kind === "renewal" ? t("kind.renewal") : t("kind.new");
   }
 
-  function feeText(tx) {
+  function feeText(tx, kind) {
+    var k = kind === "renewal" ? "renewal" : "new";
+    if (tx && FEE_KIND[tx] && FEE_KIND[tx][k]) return FEE_KIND[tx][k];
     if (tx && FEES[tx]) return FEES[tx];
     return "₱___ (i-check sa official page)";
   }
@@ -345,7 +616,7 @@
   }
 
   function summaryLine(sec) {
-    var fee = sec.fee || feeText(sec.tx);
+    var fee = sec.fee || feeText(sec.tx, sec.kind);
     var what = WHAT_FOR[sec.tx] || "";
     var purpose = purposeLabel(sec.purpose);
     var line = sec.label + " — " + fee + ".";
@@ -357,6 +628,7 @@
   }
 
   function shareIdForItem(item) {
+    if (String(item).length > 70) return null;
     var lower = item.toLowerCase();
     for (var i = 0; i < SHARE_GROUPS.length; i++) {
       var g = SHARE_GROUPS[i];
@@ -442,7 +714,7 @@
         kind: intake.kind || "new",
         purpose: intake.purpose || "iba pa",
         items: checklistItems(tx, intake.kind),
-        fee: feeText(tx),
+        fee: feeText(tx, intake.kind),
         office: officeText(tx, state.locationKey, state.location),
         source: SOURCES[tx],
         sourceLabel: SOURCE_LABELS[tx]
@@ -459,7 +731,7 @@
       if (state.location) lines.push(t("bot.placeLine", { place: state.location }));
       lines.push("");
     } else if (sections[0]) {
-      lines.push(t("bot.guideIntro", {
+      lines.push(t(KINDLESS[sections[0].tx] ? "bot.guideIntroNoKind" : "bot.guideIntro", {
         label: sections[0].label,
         kind: kindLabel(sections[0].kind),
         purpose: purposeLabel(sections[0].purpose)
@@ -509,7 +781,7 @@
           state.lastPrompt = "";
         }
         state.transactions.forEach(function (tx) {
-          if (!state.intakes[tx]) state.intakes[tx] = { kind: null, purpose: null };
+          if (!state.intakes[tx]) state.intakes[tx] = { kind: KINDLESS[tx] ? "new" : null, purpose: null };
         });
       }
     }
@@ -567,7 +839,7 @@
   function nextQualifyQuestion() {
     var missingKind = state.transactions.some(function (tx) {
       var i = state.intakes[tx] || {};
-      return !i.kind;
+      return !i.kind && !KINDLESS[tx];
     });
     var missingPurpose = state.transactions.some(function (tx) {
       var i = state.intakes[tx] || {};
@@ -705,7 +977,7 @@
     state.sabay = !!sabay || state.transactions.length >= 2;
     state.intakes = {};
     state.transactions.forEach(function (tx) {
-      state.intakes[tx] = { kind: null, purpose: null };
+      state.intakes[tx] = { kind: KINDLESS[tx] ? "new" : null, purpose: null };
     });
     state.phase = state.transactions.length ? "qualify" : "idle";
     state.qualifyAsks = 0;
@@ -751,7 +1023,7 @@
     sections.forEach(function (sec, idx) {
       if (idx) lines.push("----------------------------------------");
       lines.push(sec.label.toUpperCase());
-      lines.push(t("guide.type") + " " + kindLabel(sec.kind) + " · " + t("guide.for") + " " + purposeLabel(sec.purpose));
+      lines.push((KINDLESS[sec.tx] ? "" : t("guide.type") + " " + kindLabel(sec.kind) + " · ") + t("guide.for") + " " + purposeLabel(sec.purpose));
       lines.push("");
       lines.push(t("guide.stepsHead"));
       (STEPS[sec.tx] || []).forEach(function (s, i) {
@@ -1288,7 +1560,8 @@
     }
     var raw = (params.get("services") || params.get("service") || "").trim();
     if (!raw) return null;
-    var allowed = { nbi: 1, passport: 1, philsys: 1, voter: 1 };
+    var allowed = {};
+    SERVICE_ORDER.forEach(function (id) { allowed[id] = 1; });
     var txs = raw.split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(function (id) { return allowed[id]; });
     if (!txs.length) return null;
     var types = String(params.get("type") || params.get("kind") || "new").split(",").map(function (s) { return s.trim().toLowerCase(); });
@@ -1516,7 +1789,7 @@
 
 
   function feeForPdf(sec) {
-    var raw = (sec && sec.fee) ? sec.fee : feeText(sec && sec.tx);
+    var raw = (sec && sec.fee) ? sec.fee : feeText(sec && sec.tx, sec && sec.kind);
     return pdfSafeText(String(raw).replace(/₱/g, "PHP "));
   }
 
@@ -1534,7 +1807,7 @@
 
   function guidePdfFilename() {
     var sections = buildReplySections();
-    var map = { nbi: "nbi-clearance", passport: "passport", philsys: "national-id", voter: "voter-registration" };
+    var map = { nbi: "nbi-clearance", passport: "passport", philsys: "national-id", voter: "voter-registration", psa: "psa-birth-certificate", lto: "lto-drivers-license", sss: "sss-number", philhealth: "philhealth-pin", pagibig: "pagibig-mid", tin: "tin", postal: "postal-id", police: "police-clearance", barangay: "barangay-clearance" };
     var slug = "guide";
     if (sections.length === 1) slug = map[sections[0].tx] || sections[0].tx;
     else if (sections.length >= 2) slug = "sabay";
@@ -1749,7 +2022,7 @@
         doc.text(pdfSafeText(sec.label), margin, y);
         y += 22;
         writeParagraph(
-          t("guide.type") + " " + kindLabel(sec.kind) + "  ·  " + t("guide.for") + " " + purposeLabel(sec.purpose),
+          (KINDLESS[sec.tx] ? "" : t("guide.type") + " " + kindLabel(sec.kind) + "  ·  ") + t("guide.for") + " " + purposeLabel(sec.purpose),
           13.5,
           20,
           [30, 30, 40],
@@ -1865,6 +2138,10 @@
 
   window.RB = {
     LABELS: LABELS,
+    SERVICE_ORDER: SERVICE_ORDER,
+    KINDLESS: KINDLESS,
+    FTJS: FTJS,
+    FEE_KIND: FEE_KIND,
     SOURCES: SOURCES,
     SOURCE_LABELS: SOURCE_LABELS,
     STEPS: STEPS,
