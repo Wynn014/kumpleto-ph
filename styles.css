@@ -1326,3 +1326,143 @@ img.logo-mark {
   .demo-video-inner { width: calc(100% - 2rem); padding-top: 1.25rem; }
   .demo-video video { border-radius: 12px; }
 }
+
+/* ---------- Mobile layout (phones, <= 699px) — cache 20261213j ----------
+   Compact app-like chrome on small screens. Body text stays 18px+,
+   tap targets stay 48px+. Desktop (>= 700px) is untouched. */
+@media (max-width: 699px) {
+  /* Top bar: language button sits on the brand row; the repeated
+     "Kumpleto PH · tagline" line is hidden (brand is right below). */
+  .util-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 0;
+    background: transparent;
+    border: 0;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .util-inner {
+    height: 64px;
+    padding: 0 0.6rem;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .util-label { display: none; }
+  .btn-lang {
+    pointer-events: auto;
+    margin-left: 0;
+    min-height: var(--tap);
+    width: 10.5rem; max-width: 10.5rem; padding: 0.25rem 0.45rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.95rem;
+    background: var(--navy);
+    border-color: rgba(255, 255, 255, 0.75);
+  }
+
+  /* Header: brand row + one swipeable row of nav links */
+  .site-header { border-bottom: 1px solid var(--line); }
+  .header-inner {
+    padding: 0;
+    gap: 0;
+    display: block;
+  }
+  .brand {
+    display: inline-flex;
+    margin: 0.5rem 0 0.25rem 0.75rem;
+    gap: 0.5rem;
+    max-width: none;
+  }
+  .brand .logo-mark,
+  img.logo-mark {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+  .brand-name { font-size: 1.125rem; white-space: nowrap; }
+  .sitenav {
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 0.5rem;
+    border-top: 3px solid var(--yellow);
+    scroll-padding-inline: 0.75rem;
+  }
+  .sitenav::-webkit-scrollbar { display: none; }
+  .sitenav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.4rem 0.7rem;
+  }
+
+  /* Back + Help row */
+  .tools-inner { padding: 0.4rem 0.9rem; gap: 0.5rem; }
+
+  /* Hero */
+  .hero { padding: 1.25rem 1rem 1rem; }
+  .hero h1 { font-size: clamp(1.5rem, 6.5vw, 1.7rem); }
+  .hero .tagline { margin-bottom: 0.9rem; }
+  .hero-shape { width: 14rem; height: 14rem; right: -5rem; top: -3rem; }
+
+  h1 { font-size: clamp(1.5rem, 6.5vw, 1.7rem); }
+  h2 { font-size: 1.35rem; }
+
+  .demo-video-inner { padding-top: 1rem; }
+  .demo-video h2 { margin-bottom: 0.6rem; }
+
+  .wrap { padding: 1rem 0.9rem 1.75rem; }
+  .card { padding: 0.95rem 0.9rem; margin-bottom: 1rem; }
+
+  .services { padding: 0 0.9rem; }
+  .services-label { margin: 0.25rem 0 0.75rem; }
+  .service-card {
+    padding: 0.8rem 0.85rem;
+    gap: 0.75rem;
+    min-height: 0;
+  }
+  .svc-cat { margin-bottom: 1.1rem; }
+
+  .guide-sheet { padding: 1rem 0.9rem 1.2rem; }
+
+  /* Chat */
+  .bubble { padding: 0.7rem 0.85rem; }
+  .bubble.bot { width: 100%; }
+
+  /* Place picker */
+  .pp-heading { font-size: 1.15rem; }
+  .pp-opt { padding: 0.6rem 0.8rem; font-size: 1.1rem; }
+
+  /* Footer */
+  .site-footer { padding: 1.25rem 1rem 1.75rem; }
+
+  /* Language picker: still big and easy to tap, but fits a phone screen */
+  .lang-screen { padding: 1rem 1rem 1.5rem; }
+  .lang-screen-inner { padding: 0.5rem 0 1rem; }
+  .lang-screen h1 { font-size: 1.6rem; margin-bottom: 0.9rem; }
+  .lang-greet { margin-bottom: 0.9rem; }
+  .lang-greet p { font-size: 1.125rem; }
+  .lang-ask { margin-bottom: 1rem; }
+  .lang-choices { gap: 0.7rem; }
+  .lang-choice {
+    min-height: 4.5rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 1.3rem;
+  }
+
+  /* QR dialog */
+  .share-modal { padding: 0.75rem; }
+  .share-dialog { padding: 1rem 0.9rem 1.1rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
+}
+
+@media (max-width: 339px) {
+  .brand .logo-mark,
+  img.logo-mark { flex-basis: 34px; width: 34px; height: 34px; }
+  .brand-name { font-size: 1rem; }
+  .btn-lang { width: 8.75rem; max-width: 8.75rem; font-size: 0.875rem; }
+  .brand { margin-bottom: 0.75rem; }
+}
