@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261213a">
 
 </head>
 <body>
@@ -99,11 +99,11 @@
       </ul>
     </div>
   </footer>
-  <script src="config.js"></script>
-  <script src="prompt.js"></script>
-  <script src="i18n.js"></script>
+  <script src="config.js?v=20261213a"></script>
+  <script src="prompt.js?v=20261213a"></script>
+  <script src="i18n.js?v=20261213a"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261213a"></script>
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
@@ -111,12 +111,23 @@
         RB.applyDemo("sabay");
       }
       RB.initShell("sabay");
-      var ids = ["nbi", "philsys", "passport", "voter"];
+      var ids = RB.SERVICE_ORDER.slice();
       var chosen = (RB.state.transactions && RB.state.transactions.length >= 2)
         ? RB.state.transactions.slice(0, 2)
         : ["nbi", "philsys"];
       var chips = document.getElementById("tx-chips");
+      function toggleKind() {
+        [1, 2].forEach(function (n) {
+          var tx = chosen[n - 1];
+          var hide = !!(tx && RB.KINDLESS[tx]);
+          var sel = document.getElementById("kind-" + n);
+          var lab = document.querySelector("label[for='kind-" + n + "']");
+          if (sel) sel.hidden = hide;
+          if (lab) lab.hidden = hide;
+        });
+      }
       function paintChips() {
+        toggleKind();
         chips.innerHTML = "";
         ids.forEach(function (id) {
           var b = document.createElement("button");
@@ -173,8 +184,8 @@
         }
         RB.clearError();
         RB.startTransactions(chosen, true);
-        RB.setKindPurpose(document.getElementById("kind-1").value, document.getElementById("purpose-1").value, chosen[0]);
-        RB.setKindPurpose(document.getElementById("kind-2").value, document.getElementById("purpose-2").value, chosen[1]);
+        RB.setKindPurpose(RB.KINDLESS[chosen[0]] ? "new" : document.getElementById("kind-1").value, document.getElementById("purpose-1").value, chosen[0]);
+        RB.setKindPurpose(RB.KINDLESS[chosen[1]] ? "new" : document.getElementById("kind-2").value, document.getElementById("purpose-2").value, chosen[1]);
         RB.setLocation(city);
         RB.state.phase = "done";
         RB.saveState();

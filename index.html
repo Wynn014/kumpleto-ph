@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261213a">
 
 </head>
 <body>
@@ -59,40 +59,118 @@
         <button type="button" class="btn icon-btn mic-btn" id="mic-btn" hidden title="Magsalita" aria-label="Magsalita ng tanong" data-i18n-title="home.micTitle" data-i18n-aria="home.micAria">🎤</button>
         <button type="submit" class="btn btn-cta" id="btn-ask" data-i18n="home.askBtn">Itanong</button>
       </div>
-      <p class="muted" style="margin-top:0.8rem;" data-i18n="home.hint">Pwede: Passport, NBI Clearance, National ID, o Voter Registration. Para sa dalawa sabay, pumunta sa Sabay-sabay.</p>
+      <p class="muted" style="margin-top:0.8rem;" data-i18n="home.hint">Pwede: Passport, National ID, Postal ID, Lisensya (LTO), PSA Birth Certificate, TIN, Voter Registration, NBI, Police o Barangay Clearance, SSS, PhilHealth, o Pag-IBIG. Para sa dalawa sabay, pumunta sa Sabay-sabay.</p>
     </form>
   </main>
   <section class="services" aria-labelledby="services-label">
-    <h2 class="services-label" id="services-label" data-i18n="home.servicesLabel">Apat na transaksyon</h2>
-    <div class="service-grid">
-      <a class="service-card" href="chat.html?q=paano%20kumuha%20ng%20passport">
-        <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16h8"/></svg></span>
-        <span>
-          <h2 data-i18n="home.svc.passport.title">Passport</h2>
-          <p data-i18n="home.svc.passport.blurb">Travel document from the DFA. Official site: passport.gov.ph</p>
-        </span>
-      </a>
-      <a class="service-card" href="chat.html?q=paano%20kumuha%20ng%20NBI%20clearance">
-        <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9.5C7.5 20.5 4 17 4 12V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        <span>
-          <h2 data-i18n="home.svc.nbi.title">NBI Clearance</h2>
-          <p data-i18n="home.svc.nbi.blurb">Police clearance from the NBI. Official site: clearance.nbi.gov.ph</p>
-        </span>
-      </a>
-      <a class="service-card" href="chat.html?q=paano%20kumuha%20ng%20National%20ID">
-        <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M13 11h6M13 14h4"/></svg></span>
-        <span>
-          <h2 data-i18n="home.svc.philsys.title">PhilSys National ID</h2>
-          <p data-i18n="home.svc.philsys.blurb">National ID from PSA / PhilSys. Official site: philsys.gov.ph</p>
-        </span>
-      </a>
-      <a class="service-card" href="chat.html?q=pano%20magparehistro%20bumoto">
-        <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l2 4H6l2-4z"/><rect x="5" y="8" width="14" height="12" rx="1.5"/><path d="M8 14l3 3 5-5"/></svg></span>
-        <span>
-          <h2 data-i18n="home.svc.voter.title">Voter Registration</h2>
-          <p data-i18n="home.svc.voter.blurb">Register or update your voter record with COMELEC. Official site: comelec.gov.ph</p>
-        </span>
-      </a>
+    <h2 class="services-label" id="services-label" data-i18n="home.servicesLabel">Lahat ng serbisyo</h2>
+    <div class="svc-filter"><label for="svc-filter" data-i18n="home.filter.label">Maghanap ng serbisyo</label><input type="search" id="svc-filter" placeholder="I-type para mag-filter: birth certificate, lisensya, SSS..." data-i18n-placeholder="home.filter.placeholder" autocomplete="off"></div>
+    <p class="svc-none muted" id="svc-none" hidden data-i18n="home.filter.none">Walang tugma. Subukan ang ibang salita.</p>
+    <div class="svc-cat" data-cat="ids">
+      <h3 class="svc-cat-title" data-i18n="home.cat.ids"></h3>
+      <div class="service-grid">
+        <a class="service-card" data-svc="passport" data-kw="passport pasaporte dfa travel" href="chat.html?q=paano%20kumuha%20ng%20passport">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16h8"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.passport.title"></h4>
+            <p data-i18n="home.svc.passport.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="philsys" data-kw="national id philsys philid pambansang id psa" href="chat.html?q=paano%20kumuha%20ng%20National%20ID">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M13 11h6M13 14h4"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.philsys.title"></h4>
+            <p data-i18n="home.svc.philsys.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="postal" data-kw="postal id phlpost" href="chat.html?q=paano%20kumuha%20ng%20postal%20ID">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.postal.title"></h4>
+            <p data-i18n="home.svc.postal.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="lto" data-kw="lto driver license lisensya student permit renewal" href="chat.html?q=paano%20kumuha%20ng%20driver%27s%20license">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l2-6h12l2 6"/><rect x="3" y="15" width="18" height="4" rx="1"/><circle cx="7.5" cy="17" r=".6"/><circle cx="16.5" cy="17" r=".6"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.lto.title"></h4>
+            <p data-i18n="home.svc.lto.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="psa" data-kw="psa birth certificate marriage cenomar sertipiko kapanganakan nso" href="chat.html?q=paano%20kumuha%20ng%20PSA%20birth%20certificate">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.psa.title"></h4>
+            <p data-i18n="home.svc.psa.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="tin" data-kw="tin bir tax orus" href="chat.html?q=paano%20kumuha%20ng%20TIN">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.tin.title"></h4>
+            <p data-i18n="home.svc.tin.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="voter" data-kw="voter comelec botante boto rehistro" href="chat.html?q=pano%20magparehistro%20bumoto">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l2 4H6l2-4z"/><rect x="5" y="8" width="14" height="12" rx="1.5"/><path d="M8 14l3 3 5-5"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.voter.title"></h4>
+            <p data-i18n="home.svc.voter.blurb"></p>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="svc-cat" data-cat="clear">
+      <h3 class="svc-cat-title" data-i18n="home.cat.clear"></h3>
+      <div class="service-grid">
+        <a class="service-card" data-svc="nbi" data-kw="nbi clearance" href="chat.html?q=paano%20kumuha%20ng%20NBI%20clearance">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9.5C7.5 20.5 4 17 4 12V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.nbi.title"></h4>
+            <p data-i18n="home.svc.nbi.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="police" data-kw="police clearance pnp pulis" href="chat.html?q=paano%20kumuha%20ng%20police%20clearance">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3 8-8 9-5-1-8-4.5-8-9V6l8-3z"/><circle cx="12" cy="11" r="2.5"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.police.title"></h4>
+            <p data-i18n="home.svc.police.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="barangay" data-kw="barangay clearance brgy" href="chat.html?q=paano%20kumuha%20ng%20barangay%20clearance">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.barangay.title"></h4>
+            <p data-i18n="home.svc.barangay.blurb"></p>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="svc-cat" data-cat="benefits">
+      <h3 class="svc-cat-title" data-i18n="home.cat.benefits"></h3>
+      <div class="service-grid">
+        <a class="service-card" data-svc="sss" data-kw="sss social security umid mysss" href="chat.html?q=paano%20kumuha%20ng%20SSS%20number">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.sss.title"></h4>
+            <p data-i18n="home.svc.sss.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="philhealth" data-kw="philhealth health insurance pin" href="chat.html?q=paano%20kumuha%20ng%20PhilHealth%20ID">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.500-7 10-7 10z"/><path d="M12 9v5M9.500 11.500h5"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.philhealth.title"></h4>
+            <p data-i18n="home.svc.philhealth.blurb"></p>
+          </span>
+        </a>
+        <a class="service-card" data-svc="pagibig" data-kw="pag-ibig pagibig mid hdmf" href="chat.html?q=paano%20kumuha%20ng%20Pag-IBIG%20MID%20number">
+          <span class="service-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><circle cx="12" cy="14" r="2"/></svg></span>
+          <span>
+            <h4 data-i18n="home.svc.pagibig.title"></h4>
+            <p data-i18n="home.svc.pagibig.blurb"></p>
+          </span>
+        </a>
+      </div>
     </div>
   </section>
   <footer class="site-footer">
@@ -108,10 +186,10 @@
       </ul>
     </div>
   </footer>
-  <script src="config.js"></script>
-  <script src="prompt.js"></script>
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=20261213a"></script>
+  <script src="prompt.js?v=20261213a"></script>
+  <script src="i18n.js?v=20261213a"></script>
+  <script src="app.js?v=20261213a"></script>
   <script>
     RB.initShell("index");
     RB.bindVoice(document.getElementById("q"), document.getElementById("mic-btn"));
@@ -122,6 +200,28 @@
         RB.showError(RB.t("home.errorEmpty"));
       }
     });
+    (function () {
+      var input = document.getElementById("svc-filter");
+      var none = document.getElementById("svc-none");
+      function norm(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9\u00f1 ]+/g, " "); }
+      function apply() {
+        var q = norm(input.value).trim();
+        var words = q ? q.split(/\s+/) : [];
+        var any = false;
+        document.querySelectorAll(".service-card").forEach(function (card) {
+          var hay = norm(card.textContent + " " + (card.getAttribute("data-kw") || ""));
+          var ok = words.every(function (w) { return hay.indexOf(w) !== -1; });
+          card.hidden = !ok;
+          if (ok) any = true;
+        });
+        document.querySelectorAll(".svc-cat").forEach(function (cat) {
+          cat.hidden = !cat.querySelector(".service-card:not([hidden])");
+        });
+        none.hidden = any;
+      }
+      input.addEventListener("input", apply);
+      window.addEventListener("rb:langchange", apply);
+    })();
   </script>
 </body>
 </html>
