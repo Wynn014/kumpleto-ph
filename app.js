@@ -501,7 +501,8 @@
     guide: "chat.html",
     uploads: "chat.html",
     sabay: "index.html",
-    about: "index.html"
+    about: "index.html",
+    privacy: "index.html"
   };
 
   var TULONG = {
@@ -510,6 +511,7 @@
     guide: "Ito ang isang-pahinang gabay mo — pwedeng i-download o i-print, at laging naka-link sa opisyal na source.",
     uploads: "Dito mo ilalagay ang litrato ng documents mo. Naka-save lang sa device mo, hindi isinusong sa internet.",
     sabay: "Pumili ng dalawang transaksyon para makita ang pinagsamang listahan. Ang shared items ay may markang (pang-dalawa ✓).",
+    privacy: "Dito mo makikita ang privacy notice at terms of use ng Kumpleto PH: ano ang naka-save sa device mo, paano ito burahin, at ano ang hindi namin kinokolekta.",
     about: "Ito ang maikling kuwento ng proyekto: ano ang problema, paano tumutulong ang bot, at bakit pwedeng pagkatiwalaan."
   };
 
