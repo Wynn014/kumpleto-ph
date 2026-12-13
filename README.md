@@ -1,6 +1,6 @@
 # Kumpleto PH — demo site
 
-A multi-page, senior-friendly demo of **Kumpleto PH** (also known as Buildathon): a Taglish assistant for four Philippine government transactions — Passport, NBI Clearance, National ID, and Voter Registration.
+A multi-page, senior-friendly demo of **Kumpleto PH** (also known as Buildathon): a Taglish assistant for 13 Philippine government transactions — Passport, NBI Clearance, PhilSys National ID, Voter Registration, PSA Birth Certificate, LTO Driver's License, SSS, PhilHealth, Pag-IBIG, TIN, Postal ID, Police Clearance, and Barangay Clearance.
 
 This is a plain HTML, CSS, and JavaScript site. No frameworks. Fees and office addresses are always shown as placeholders: **₱___ (i-check sa official page)**. We never invent amounts.
 
