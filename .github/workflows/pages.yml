@@ -30,6 +30,19 @@ jobs:
               base64 -d "$f" > "${f%.b64}"
             done
           fi
+      - name: Decode media
+        run: |
+          if ls media/*.b64 >/dev/null 2>&1; then
+            for f in media/*.b64; do
+              base64 -d "$f" > "${f%.b64}"
+            done
+          fi
+          # large files are stored as split base64 parts: name.b64.part1, .part2, ...
+          for first in media/*.b64.part1; do
+            [ -e "$first" ] || continue
+            base="${first%.part1}"
+            ls "$base".part* | sort -V | xargs cat | base64 -d > "${base%.b64}"
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

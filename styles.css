@@ -1298,3 +1298,31 @@ img.logo-mark {
   border-radius: 0;
   object-fit: contain;
 }
+
+/* ---------- Home demo video ---------- */
+.demo-video { background: var(--bg); }
+.demo-video-inner {
+  width: min(100% - 32px, 760px);
+  margin: 0 auto;
+  padding: 1.75rem 0 0.5rem;
+}
+.demo-video h2 {
+  text-align: center;
+  margin: 0 0 0.9rem;
+  color: var(--navy, #0B1F4D);
+}
+.demo-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  border: 2px solid var(--line, #D5DBE6);
+  background: #0B1F4D;
+  box-shadow: 0 8px 24px rgba(11, 31, 77, 0.16);
+}
+.demo-video[hidden] { display: none; }
+@media (max-width: 640px) {
+  .demo-video-inner { width: calc(100% - 2rem); padding-top: 1.25rem; }
+  .demo-video video { border-radius: 12px; }
+}
