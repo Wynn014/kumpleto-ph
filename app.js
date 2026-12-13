@@ -1958,13 +1958,38 @@
     }
   }
 
+  /* Render logo.svg to a PNG data URL for the PDF header (null if it cannot be drawn). */
+  var logoPngCache = null;
+  function logoPngDataUrl() {
+    if (logoPngCache) return Promise.resolve(logoPngCache);
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var timer = setTimeout(function () { reject(new Error("logo_timeout")); }, 4000);
+      img.onload = function () {
+        clearTimeout(timer);
+        try {
+          var c = document.createElement("canvas");
+          c.width = 192; c.height = 192;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, 192, 192);
+          logoPngCache = c.toDataURL("image/png");
+          resolve(logoPngCache);
+        } catch (e) { reject(e); }
+      };
+      img.onerror = function () { clearTimeout(timer); reject(new Error("logo_load")); };
+      img.src = "logo.svg?v=20261213d";
+    });
+  }
+
   function buildGuidePdfDoc() {
     return Promise.all([
       ensureJsPdf(),
-      qrDataUrl(shareUrl(), 240).catch(function () { return null; })
+      qrDataUrl(shareUrl(), 240).catch(function () { return null; }),
+      logoPngDataUrl().catch(function () { return null; })
     ]).then(function (pair) {
       var JsPDF = pair[0];
       var qrPng = pair[1];
+      var logoPng = pair[2];
       var doc = new JsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
       var pageW = doc.internal.pageSize.getWidth();
       var pageH = doc.internal.pageSize.getHeight();
@@ -2001,12 +2026,18 @@
       function drawHeader() {
         doc.setFillColor.apply(doc, navy);
         doc.rect(0, 0, pageW, 78, "F");
-        doc.setFillColor(255, 255, 255);
-        doc.circle(margin + 16, 39, 16, "F");
-        doc.setTextColor.apply(doc, navy);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(16);
-        doc.text("K", margin + 16, 44.5, { align: "center" });
+        var drewLogo = false;
+        if (logoPng) {
+          try { doc.addImage(logoPng, "PNG", margin, 23, 32, 32); drewLogo = true; } catch (logoErr) { drewLogo = false; }
+        }
+        if (!drewLogo) {
+          doc.setFillColor(255, 255, 255);
+          doc.circle(margin + 16, 39, 16, "F");
+          doc.setTextColor.apply(doc, navy);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(16);
+          doc.text("K", margin + 16, 44.5, { align: "center" });
+        }
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(18);
         doc.text("Kumpleto PH", margin + 40, 34);

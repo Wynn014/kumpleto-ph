@@ -1290,3 +1290,11 @@ body.lang-picking { overflow: hidden; }
 .legal-updated { font-weight: 600; }
 .footer-privacy { margin: 0.6rem 0 0.2rem; }
 .footer-privacy a { font-weight: 600; text-decoration: underline; }
+
+/* ---------- Logo image (replaces the text "K" circle) ---------- */
+img.logo-mark {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  object-fit: contain;
+}
