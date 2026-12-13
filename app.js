@@ -362,21 +362,40 @@
   };
 
 
+  /* Main office per service. Nearest branch is NOT guessed: we point to the agency's own locator. */
   var MAIN_OFFICES = {
-    passport: "DFA Aseana, Parañaque, or nearest consular office",
-    nbi: "NBI Clearance Bldg, U.N. Ave, Manila, or nearest branch",
-    philsys: "Any official PhilSys registration center",
-    voter: "Office of the Election Officer in your city or municipality",
-    psa: "Any PSA CRS outlet (choose at appointment.psa.gov.ph), or order online",
-    lto: "LTO Central Office, East Ave, Quezon City, or nearest LTO office (lto.gov.ph/contact-us)",
-    sss: "SSS Building, East Ave, Diliman, Quezon City, or nearest SSS branch (member.sss.gov.ph/member/sss/branchloc)",
-    philhealth: "PhilHealth Citystate Centre, 709 Shaw Blvd, Pasig, or nearest LHIO (philhealth.gov.ph/about_us/directory)",
-    pagibig: "Online via Virtual Pag-IBIG, or nearest Pag-IBIG branch (pagibigfund.gov.ph/branchlocator.html)",
-    tin: "Your BIR Revenue District Office (RDO), based on where you live or your employer's office",
-    postal: "Any PHLPost post office (rush service only at select offices)",
-    police: "NPCS One Stop Shop, Camp Crame, Quezon City, or the police station you pick when booking",
+    passport: "DFA Office of Consular Affairs, Aseana Business Park, Parañaque",
+    nbi: "NBI Clearance Bldg, U.N. Ave, Manila",
+    philsys: "PSA Complex, Quezon City (registration centers are also at PSA provincial offices, malls, and LGUs)",
+    voter: "COMELEC Main Office, Intramuros, Manila (you register at the Office of the Election Officer of your city or municipality)",
+    psa: "PSA CRS Building, PSA Complex, Quezon City (pick your outlet when you book)",
+    lto: "LTO Central Office, East Ave, Quezon City",
+    sss: "SSS Building, East Ave, Diliman, Quezon City",
+    philhealth: "PhilHealth Citystate Centre, 709 Shaw Blvd, Pasig",
+    pagibig: "Online via Virtual Pag-IBIG (no branch visit needed to get a MID)",
+    tin: "BIR National Office, Diliman, Quezon City (you file at the RDO where you live or where your employer is)",
+    postal: "PHLPost Central Post Office, Liwasang Bonifacio, Manila (rush service only at select offices)",
+    police: "NPCS One Stop Shop, Camp Crame, Quezon City (or the police station you pick when booking)",
     barangay: "Your barangay hall (where you live)"
   };
+
+  /* Official locator page per agency (no invented branch addresses). */
+  var LOCATORS = {
+    passport: { url: "https://consular.dfa.gov.ph/directory-co/", label: "DFA directory of consular offices" },
+    nbi: { url: "https://clearance.nbi.gov.ph/", label: "NBI Clearance portal (branch list)" },
+    philsys: { url: "https://philsys.gov.ph/registration-center/", label: "PhilSys registration centers" },
+    voter: { url: "https://comelec.gov.ph/", ncr: "https://www.comelec.gov.ph/?r=ContactInformation/FieldOffices/NCROffices", label: "COMELEC field offices (Contact Information)" },
+    psa: { url: "https://appointment.psa.gov.ph/", label: "PSA appointment (CRS outlets)" },
+    lto: { url: "https://lto.gov.ph/directory/", label: "LTO directory of offices" },
+    sss: { url: "https://member.sss.gov.ph/member/sss/branchloc", label: "SSS branch locator" },
+    philhealth: { url: "https://www.philhealth.gov.ph/about_us/directory/", label: "PhilHealth directory of offices" },
+    pagibig: { url: "https://www.pagibigfund.gov.ph/branches.html", label: "Pag-IBIG branch locator" },
+    tin: { url: "https://www.bir.gov.ph/directory-regional-office", label: "BIR directory of offices (RDO)" },
+    postal: { url: "https://phlpost.gov.ph/post-office-locator", label: "PHLPost post office locator" },
+    police: { url: "https://pnpclearance.ph/", label: "NPCS (pick a police station when booking)" }
+  };
+  var NO_LOCATOR = { barangay: 1 };
+
 
   var CITY_ALIASES = {
     qc: "quezon city",
@@ -486,7 +505,7 @@
   };
 
   var TULONG = {
-    index: "Dito mo tatanong, sa Taglish, kung ano ang kailangan para sa passport, NBI clearance, National ID, o voter registration.",
+    index: "Dito mo tatanong, sa Taglish, kung ano ang kailangan para sa passport, NBI clearance, National ID, lisensya, birth certificate, SSS, PhilHealth, Pag-IBIG, TIN at iba pa.",
     chat: "Dito kayo mag-uusap: sagutin ang dalawang tanong, sabihin ang siyudad mo, tapos bibigyan ka ng listahan at link sa opisyal na website.",
     guide: "Ito ang isang-pahinang gabay mo — pwedeng i-download o i-print, at laging naka-link sa opisyal na source.",
     uploads: "Dito mo ilalagay ang litrato ng documents mo. Naka-save lang sa device mo, hindi isinusong sa internet.",
@@ -501,6 +520,8 @@
       intakes: {},
       location: "",
       locationKey: "",
+      barangay: "",
+      cityInfo: null,
       sabay: false,
       backups: [],
       phase: "idle",
@@ -608,16 +629,62 @@
     return "₱___ (i-check sa official page)";
   }
 
-  function officeText(tx, locationKey, locationLabel) {
-    var main = MAIN_OFFICES[tx];
-    var place = locationLabel || t("place.yours");
-    if (!main) return t("office.generic", { agency: AGENCY[tx] || "", place: place });
-    return main;
+  function hasPlace(label) {
+    var l = String(label || "").trim();
+    return !!l && l !== t("place.yours");
   }
+
+  function isNcrPlace() {
+    return !!((state.cityInfo && String(state.cityInfo.reg) === "13") || /,\s*Metro Manila$/.test(state.location || ""));
+  }
+
+  function officeText(tx, locationKey, locationLabel) {
+    var main = MAIN_OFFICES[tx] ? cx(MAIN_OFFICES[tx]) : "";
+    var place = hasPlace(locationLabel) ? String(locationLabel).trim() : "";
+    if (!main) return t("office.generic", { agency: AGENCY[tx] || "", place: place || t("place.yours") });
+    if (NO_LOCATOR[tx]) return place ? t("office.noLocatorIn", { main: main, place: place }) : main;
+    return place ? t("office.mainNearest", { main: main, place: place }) : t("office.mainOnly", { main: main });
+  }
+
+  function officeLink(tx) {
+    var L = LOCATORS[tx];
+    if (!L) return null;
+    var url = (tx === "voter" && L.ncr && isNcrPlace()) ? L.ncr : L.url;
+    return { url: url, label: L.label };
+  }
+
+  function placeFull() {
+    var loc = state.location || "";
+    if (!loc) return "";
+    return state.barangay ? t("place.brgyPrefix", { b: state.barangay }) + ", " + loc : loc;
+  }
+
+  /* Localized checklist/steps/tips/what-for text (fil/ceb). Keys are the English/Taglish source strings. */
+  function curLang() {
+    try { return (window.I18N && I18N.getLang && I18N.getLang()) || "tgl"; } catch (e) { return "tgl"; }
+  }
+  var REV_L10N = {};
+  function cx(s) {
+    var tbl = window.RB_L10N && RB_L10N[curLang()];
+    return (tbl && tbl[s]) || s;
+  }
+  function cxSrc(s) {
+    var lang = curLang();
+    var tbl = window.RB_L10N && RB_L10N[lang];
+    if (!tbl) return s;
+    if (!REV_L10N[lang]) {
+      REV_L10N[lang] = {};
+      Object.keys(tbl).forEach(function (k) { REV_L10N[lang][tbl[k]] = k; });
+    }
+    return REV_L10N[lang][s] || s;
+  }
+  function whatFor(tx) { return cx(WHAT_FOR[tx] || ""); }
+  function feeNoteFor(tx) { return FEE_NOTE[tx] ? cx(FEE_NOTE[tx]) : ""; }
+  function stepsFor(tx) { return (STEPS[tx] || []).map(cx); }
 
   function summaryLine(sec) {
     var fee = sec.fee || feeText(sec.tx, sec.kind);
-    var what = WHAT_FOR[sec.tx] || "";
+    var what = whatFor(sec.tx);
     var purpose = purposeLabel(sec.purpose);
     var line = sec.label + " — " + fee + ".";
     if (what) line += " " + what;
@@ -628,6 +695,7 @@
   }
 
   function shareIdForItem(item) {
+    item = cxSrc(item);
     if (String(item).length > 70) return null;
     var lower = item.toLowerCase();
     for (var i = 0; i < SHARE_GROUPS.length; i++) {
@@ -642,7 +710,7 @@
   function checklistItems(tx, kind) {
     var k = kind === "renewal" ? "renewal" : "new";
     var list = (CHECKLISTS[tx] && CHECKLISTS[tx][k]) || [];
-    return list.slice();
+    return list.map(cx);
   }
 
   function allRequirementRows() {
@@ -697,10 +765,10 @@
   }
 
   function tipFor(tx) {
-    if (tx && TIPS[tx]) return TIPS[tx];
+    if (tx && TIPS[tx]) return cx(TIPS[tx]);
     if (state.sabay && state.transactions.length >= 2) return TIPS.sabay;
     if (state.transactions && state.transactions.length === 1 && TIPS[state.transactions[0]]) {
-      return TIPS[state.transactions[0]];
+      return cx(TIPS[state.transactions[0]]);
     }
     return TIPS.default;
   }
@@ -716,6 +784,8 @@
         items: checklistItems(tx, intake.kind),
         fee: feeText(tx, intake.kind),
         office: officeText(tx, state.locationKey, state.location),
+        officeUrl: (officeLink(tx) || {}).url || "",
+        officeLabel: (officeLink(tx) || {}).label || "",
         source: SOURCES[tx],
         sourceLabel: SOURCE_LABELS[tx]
       };
@@ -728,7 +798,7 @@
     var lines = [];
     if (sabay) {
       lines.push(t("bot.bundleIntro", { names: joinAnd(sections.map(function (s) { return s.label; })) }));
-      if (state.location) lines.push(t("bot.placeLine", { place: state.location }));
+      if (state.location) lines.push(t("bot.placeLine", { place: placeFull() }));
       lines.push("");
     } else if (sections[0]) {
       lines.push(t(KINDLESS[sections[0].tx] ? "bot.guideIntroNoKind" : "bot.guideIntro", {
@@ -740,7 +810,7 @@
     }
     sections.forEach(function (sec) {
       lines.push(summaryLine(sec));
-      if (FEE_NOTE[sec.tx]) lines.push(FEE_NOTE[sec.tx]);
+      if (FEE_NOTE[sec.tx]) lines.push(feeNoteFor(sec.tx));
       lines.push("");
     });
     lines.push(t("card.asOf"));
@@ -801,8 +871,11 @@
         if (purpose) state.intakes[tx].purpose = purpose;
       });
     }
-    var loc = normalizeCity(text);
-    if (loc) {
+    var pickedNow = !!(state.cityInfo && String(text || "").trim().indexOf(state.location) === 0);
+    var loc = pickedNow ? null : normalizeCity(text);
+    if (pickedNow) {
+      /* the picker already set an exact city: keep it */
+    } else if (loc) {
       state.locationKey = loc;
       state.location = prettyCity(loc, text);
     } else if (state.phase === "locate" && text && !found.length && !kind && !purpose) {
@@ -965,10 +1038,16 @@
     saveState(state);
   }
 
-  function setLocation(label) {
-    var key = normalizeCity(label);
+  function setLocation(label, extra) {
+    extra = extra || {};
+    var picked = !!extra.city;
+    var changed = String(label || "").trim() !== state.location;
+    var key = picked ? "" : normalizeCity(label);
     state.locationKey = key || "";
-    state.location = key ? prettyCity(key, label) : String(label || "").trim();
+    state.location = picked ? String(label).trim() : (key ? prettyCity(key, label) : String(label || "").trim());
+    state.cityInfo = picked ? { city: extra.city, prov: extra.prov || "", reg: extra.reg || "" } : null;
+    if (extra.barangay !== undefined) state.barangay = String(extra.barangay || "").trim().slice(0, 60);
+    else if (changed) state.barangay = "";
     saveState(state);
   }
 
@@ -1015,7 +1094,7 @@
     lines.push(t("guide.docTitle"));
     lines.push(t("guide.sheetTagline"));
     lines.push("");
-    if (state.location) lines.push(t("guide.place") + " " + state.location);
+    if (state.location) lines.push(t("guide.place") + " " + placeFull());
     lines.push(t("guide.feeOfficeNote"));
     lines.push("");
     var usedShare = {};
@@ -1026,7 +1105,7 @@
       lines.push((KINDLESS[sec.tx] ? "" : t("guide.type") + " " + kindLabel(sec.kind) + " · ") + t("guide.for") + " " + purposeLabel(sec.purpose));
       lines.push("");
       lines.push(t("guide.stepsHead"));
-      (STEPS[sec.tx] || []).forEach(function (s, i) {
+      stepsFor(sec.tx).forEach(function (s, i) {
         lines.push((i + 1) + ". " + s);
       });
       lines.push("");
@@ -1047,9 +1126,10 @@
       lines.push("");
       lines.push(t("guide.officeHead"));
       lines.push(sec.office);
+      if (sec.officeUrl) lines.push(t("office.finder") + " " + sec.officeLabel + ": " + sec.officeUrl);
       lines.push("");
       lines.push(t("guide.tipHead"));
-      lines.push("- " + tipFor());
+      lines.push("- " + tipFor(sec.tx));
       lines.push("- Magdala ng photocopies at originals.");
       lines.push("");
       lines.push(t("guide.sourceHead"));
@@ -1258,7 +1338,7 @@
     if (meta.kind || meta.purpose) {
       setKindPurpose(meta.kind || null, meta.purpose || null);
     }
-    if (meta.location) setLocation(meta.location);
+    if (meta.location) setLocation(meta.location, meta.place ? { city: meta.place.city, prov: meta.place.prov, reg: meta.place.reg, barangay: meta.place.barangay } : undefined);
     applyDetectionsFromText(userText || "");
     if (images && images.length) {
       /* mark later via UI tag; keep images on the user message */
@@ -1448,14 +1528,14 @@
     }
     var html = "<h2>" + escapeHtml(t("chat.replyTitle")) + "</h2>";
     if (state.location) {
-      html += "<p class='meta-row'><strong>" + escapeHtml(t("chat.location")) + "</strong> " + escapeHtml(state.location) + "</p>";
+      html += "<p class='meta-row'><strong>" + escapeHtml(t("chat.location")) + "</strong> " + escapeHtml(placeFull()) + "</p>";
     }
     sections.forEach(function (sec) {
       html += "<div class='service-summary'>";
       html += "<p class='summary-line'><strong>" + escapeHtml(sec.label) + " — " + escapeHtml(sec.fee) + ".</strong> ";
-      html += escapeHtml((WHAT_FOR[sec.tx] || "") + (sec.purpose ? ", for " + purposeLabel(sec.purpose) : "") + ".") + "</p>";
+      html += escapeHtml((whatFor(sec.tx) || "") + (sec.purpose ? ", for " + purposeLabel(sec.purpose) : "") + ".") + "</p>";
       if (FEE_NOTE[sec.tx]) {
-        html += "<p class='meta-row'>" + escapeHtml(FEE_NOTE[sec.tx]) + "</p>";
+        html += "<p class='meta-row'>" + escapeHtml(feeNoteFor(sec.tx)) + "</p>";
       }
       html += "<details class='details-toggle'><summary>" + escapeHtml(t("card.showDetails")) + "</summary>";
       html += "<p class='label'>" + escapeHtml(heads ? headLabel(heads.checklist) : t("guide.needs")) + "</p><ul class='checklist'>";
@@ -1474,6 +1554,9 @@
       });
       html += "</ul>";
       html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.office")) + "</strong> " + escapeHtml(sec.office) + "</p>";
+      if (sec.officeUrl) {
+        html += "<p class='meta-row'><strong>" + escapeHtml(t("office.finder")) + "</strong> <a href='" + escapeHtml(sec.officeUrl) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(sec.officeLabel) + "</a></p>";
+      }
       html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.tip")) + "</strong> " + escapeHtml(tipFor(sec.tx)) + "</p>";
       html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.source")) + "</strong> <a href='" + escapeHtml(sec.source) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(sec.sourceLabel) + "</a></p>";
       html += "</details></div>";
@@ -1548,7 +1631,8 @@
     });
     url.searchParams.set("type", kinds.every(function (k) { return k === kinds[0]; }) ? kinds[0] : kinds.join(","));
     url.searchParams.set("purpose", purposes.every(function (p) { return p === purposes[0]; }) ? purposes[0] : purposes.join(","));
-    if (state.location) url.searchParams.set("place", state.location);
+    if (state.location) url.searchParams.set("city", state.location);
+    if (state.barangay) url.searchParams.set("brgy", state.barangay);
     return url.toString().replace(/%2C/gi, ",");
   }
 
@@ -1577,10 +1661,11 @@
         purpose: purposes[i] || purposes[0] || "trabaho"
       };
     });
-    var place = (params.get("place") || params.get("city") || "").trim();
+    var place = (params.get("city") || params.get("place") || "").trim().slice(0, 80);
     if (place) {
       s.location = place;
       s.locationKey = normalizeCity(place) || "";
+      s.barangay = (params.get("brgy") || "").trim().slice(0, 60);
     }
     s.phase = "done";
     state = s;
@@ -2004,7 +2089,7 @@
       doc.text(pdfSafeText(t("pdf.generated", { date: dateStr })), margin, y);
       y += 20;
       if (state.location) {
-        writeParagraph(t("guide.place") + " " + state.location, 13.5, 20, [30, 30, 40], "normal");
+        writeParagraph(t("guide.place") + " " + placeFull(), 13.5, 20, [30, 30, 40], "normal");
         y += 6;
       }
 
@@ -2066,6 +2151,9 @@
         doc.text(pdfSafeText(String(heads.office)), margin, y);
         y += 18;
         writeParagraph(sec.office || "", 13.5, 20, [25, 25, 35], "normal");
+        if (sec.officeUrl) {
+          writeParagraph(t("office.finder") + " " + sec.officeLabel + ": " + sec.officeUrl, 12.5, 18, [0, 56, 168], "normal");
+        }
         y += 10;
 
         var tip = tipFor(sec.tx);
@@ -2206,6 +2294,13 @@
     escapeHtml: escapeHtml,
     feeText: feeText,
     officeText: officeText,
+    officeLink: officeLink,
+    LOCATORS: LOCATORS,
+    NO_LOCATOR: NO_LOCATOR,
+    placeFull: placeFull,
+    whatFor: whatFor,
+    stepsFor: stepsFor,
+    feeNoteFor: feeNoteFor,
     tipFor: tipFor,
     t: t,
     purposeLabel: purposeLabel

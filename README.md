@@ -62,3 +62,10 @@ Every page follows these rules:
 - `prompt.js` — the Kumpleto PH assistant system prompt for live chat
 - `config.js` — `API_BASE`, `MODEL`, empty `API_KEY`, and `PROXY_URL`
 - `netlify/functions/chat.js` — server-side proxy that uses `XAI_API_KEY`
+
+## Location picker (city / municipality)
+
+- **Location list: PSA PSGC 3Q 2026** (1,642 cities and municipalities: 149 cities, 1,493 municipalities, incl. NCR cities and Pateros), shipped as `data/places.json` (minified, `name|province|region[|c]`), lazily loaded when the picker opens.
+- PSGC codes, names and province/region come from the PSA Philippine Standard Geographic Code, via the `faeldon/philippines-json-maps` `latest/` release (manifest: `psgc: 2026-3q`). psa.gov.ph was not reachable from the build box (403), so the PSA Excel was not used directly.
+- "Use my location" works offline in the browser: `data/place-shapes.json` holds simplified municipality/city polygons (from NAMRIA and PSA boundaries via OCHA COD-AB, CC BY-IGO; MIT-licensed processing). Coordinates stay on the device and are never saved or sent. No reverse-geocoding service is called.
+- Rebuild the data with `build-v3/build_places.py` (keeps the same quarter or point it at a newer one).
