@@ -3,7 +3,7 @@
  * Location list: PSA PSGC 3Q 2026. Coordinates never leave the device and are never saved. */
 (function () {
   "use strict";
-  var VER = "20261213g";
+  var VER = "20261213h";
   var ALL = null, loadP = null, shapesP = null, SHAPES = null, uid = 0;
 
   function t(key, vars) { return window.RB && RB.t ? RB.t(key, vars) : key; }
