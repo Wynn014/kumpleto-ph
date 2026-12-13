@@ -1613,7 +1613,7 @@
 
   function shareUrl() {
     var txs = (state.transactions || []).slice(0, 4);
-    var base = "https://wynn014.github.io/requirements-buddy/guide.html";
+    var base = "https://wynn014.github.io/kumpleto-ph/guide.html";
     var url = new URL(base);
     var lang = "tgl";
     try {
@@ -1977,7 +1977,7 @@
         } catch (e) { reject(e); }
       };
       img.onerror = function () { clearTimeout(timer); reject(new Error("logo_load")); };
-      img.src = "logo.svg?v=20261213d";
+      img.src = "logo.svg?v=20261213e";
     });
   }
 
