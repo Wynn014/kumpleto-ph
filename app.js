@@ -1977,7 +1977,7 @@
         } catch (e) { reject(e); }
       };
       img.onerror = function () { clearTimeout(timer); reject(new Error("logo_load")); };
-      img.src = "logo.svg?v=20261213h";
+      img.src = "logo.svg?v=20261213i";
     });
   }
 
